@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIE - Revisão - 3ºBI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(to bottom, #1e3a8a, #3b82f6);
+            touch-action: manipulation;
+            /* Otimizado para rolagem em PC, mantendo o comportamento em mobile */
+            overflow: auto;
+        }
+        .option-button {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .option-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .option-button:active {
+            transform: scale(0.98);
+        }
+        #feedback {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        .screen {
+            min-height: 100vh;
+            width: 100%;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .video-container { 
+            position: relative; 
+            padding-bottom: 56.25%; 
+            height: 0; 
+            overflow: hidden; 
+            max-width: 100%; 
+            background: #000; 
+            border-radius: 1rem; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+        }
+        .video-container iframe { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .heart {
+            color: red;
+            font-size: 2rem;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <!-- Tela de Login / Cadastro -->
+    <div id="login-screen" class="screen">
+        <div class="bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
+            <div id="login-form">
+                <h1 class="text-3xl sm:text-4xl font-bold text-sky-800">Acessar Jogo</h1>
+                <p class="text-lg text-sky-700 mt-4">Digite seu código e senha para entrar. Se for seu primeiro acesso, crie um código e clique em "Entrar".</p>
+                <input type="text" id="login-code" placeholder="Seu código (Ex.: 36123.16)" class="mt-8 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <input type="password" id="login-password" placeholder="Sua senha" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <button id="login-button" class="mt-6 w-full bg-blue-500 text-white text-2xl font-bold py-3 rounded-xl shadow-lg hover:bg-blue-600 transition flex items-center justify-center">
+                    <span class="button-text">Entrar</span>
+                    <div class="loader hidden ml-3"></div>
+                </button>
+                <p id="login-message" class="text-red-500 mt-4 h-5"></p>
+                <div class="flex space-x-2 mt-2">
+                    <button id="go-to-register" class="w-1/2 text-sky-600 hover:underline">Não tenho cadastro</button>
+                    <button id="view-ranking-button" class="w-1/2 text-sky-600 hover:underline">Ver Ranking</button>
+                </div>
+            </div>
+            <div id="register-form" class="hidden">
+                <h1 class="text-3xl sm:text-4xl font-bold text-sky-800">Criar Cadastro</h1>
+                <p class="text-lg text-sky-700 mt-4">Preencha seus dados para criar um acesso.</p>
+                <input type="text" id="register-name" placeholder="Nome Completo" class="mt-8 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <select id="register-class" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300 bg-white">
+                    <option value="">Selecione sua turma</option>
+                    <option value="5º Ano A">5º Ano A</option>
+                    <option value="5º Ano B">5º Ano B</option>
+                </select>
+                <input type="text" id="register-code" placeholder="Crie um código de acesso" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <input type="password" id="register-password" placeholder="Crie uma senha" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <button id="register-button" class="mt-6 w-full bg-green-500 text-white text-2xl font-bold py-3 rounded-xl shadow-lg hover:bg-green-600 transition flex items-center justify-center">
+                    <span class="button-text">Cadastrar e Entrar</span>
+                    <div class="loader hidden ml-3"></div>
+                </button>
+                <p id="register-message" class="text-red-500 mt-4 h-5"></p>
+                <button id="back-to-login" class="mt-2 text-sky-600 hover:underline">Já tenho cadastro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela do Vídeo -->
+    <div id="video-screen" class="screen hidden">
+        <div class="bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl max-w-3xl w-full text-center">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-sky-800">Vamos aprender!</h2>
+            <p class="text-base sm:text-lg text-sky-700 mt-2 mb-2">Assista ao vídeo para revisar e ganhar até 1000 pontos!</p>
+            <div class="mb-4 bg-white/50 rounded-full px-6 py-2 inline-block">
+                <span class="text-2xl font-semibold text-sky-800">Pontos: <span class="score-display">0</span></span>
+            </div>
+            <div class="video-container">
+                <div id="player"></div>
+            </div>
+            <button id="continue-btn" class="mt-8 w-full bg-green-500 text-white text-2xl sm:text-3xl font-bold py-3 sm:py-4 rounded-xl shadow-lg transition transform hover:scale-105 opacity-50 cursor-not-allowed" disabled>
+                Ir para o Jogo!
+            </button>
+            <button id="skip-video-btn" class="mt-2 text-gray-500 hover:text-gray-700 hover:underline">Pular vídeo (não ganha pontos)</button>
+        </div>
+    </div>
+
+    <!-- Tela do Jogo (Quiz) -->
+    <div id="game-screen" class="screen hidden flex-col">
+        <header class="text-center mb-4 sm:mb-8 w-full max-w-4xl">
+            <div class="flex justify-between items-center w-full">
+                <div id="lives-container" class="flex space-x-1"></div>
+                <div class="bg-white/50 rounded-full px-4 sm:px-6 py-2">
+                    <span class="text-xl sm:text-2xl font-semibold text-sky-800">Tempo: <span id="timer-display">02:30</span></span>
+                </div>
+                <div class="bg-white/50 rounded-full px-4 sm:px-6 py-2">
+                    <span class="text-xl sm:text-2xl font-semibold text-sky-800">Pontos: <span class="score-display">0</span></span>
+                </div>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mt-4" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">
+                CIE - Revisão - 3º BI
+            </h1>
+             <p class="text-lg sm:text-xl text-white mt-2">Olá, <span id="player-firstname"></span>! Escolha a resposta certa.</p>
+        </header>
+        <main class="w-full bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl text-center max-w-4xl">
+            <div id="question-container" class="mb-6 sm:mb-8 text-xl sm:text-2xl md:text-3xl font-semibold text-sky-800 min-h-[6rem] flex items-center justify-center">
+                <!-- A pergunta aparecerá aqui -->
+            </div>
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <!-- As opções aparecerão aqui -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Tela Final (Game Over) -->
+    <div id="end-screen" class="screen hidden">
+        <div class="bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl max-w-3xl w-full text-center my-8">
+            <div id="end-screen-content">
+                <h1 class="text-3xl sm:text-4xl font-bold text-sky-800">Fim de Jogo!</h1>
+                <p id="final-message" class="text-lg text-sky-800 mt-4 font-semibold"></p>
+                <p id="bonus-message" class="text-lg text-green-600 mt-2 font-semibold"></p>
+                <div class="flex justify-around items-center my-6 text-sky-700">
+                    <div class="text-xl"><strong>Pontos:</strong> <span id="final-score">0</span></div>
+                    <div class="text-xl"><strong>Tempo:</strong> <span id="final-time">0s</span></div>
+                </div>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-sky-800 mt-6 mb-4">Ranking (Top 100)</h2>
+            <div class="overflow-y-auto h-64 bg-white/50 rounded-lg">
+                <table class="w-full text-left">
+                    <thead class="bg-sky-200 sticky top-0">
+                        <tr>
+                            <th class="p-2">#</th>
+                            <th class="p-2">Nome</th>
+                            <th class="p-2">Pontos</th>
+                            <th class="p-2">Turma</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body">
+                        <tr><td colspan="4" class="p-8 text-center"><div class="loader mx-auto"></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button id="play-again-button" class="mt-8 w-full bg-yellow-500 text-white text-2xl sm:text-3xl font-bold py-3 rounded-xl shadow-lg hover:bg-yellow-600 transition">
+                Jogar Novamente
+            </button>
+            <button id="back-from-ranking-button" class="mt-8 w-full bg-gray-500 text-white text-2xl sm:text-3xl font-bold py-3 rounded-xl shadow-lg hover:bg-gray-600 transition hidden">
+                Voltar
+            </button>
+        </div>
+    </div>
+
+    <div id="feedback" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 sm:p-8 rounded-2xl text-white text-2xl font-bold shadow-2xl opacity-0 pointer-events-none w-11/12 max-w-sm text-center"></div>
+    
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyvzdtou17UCu8lmOFg9fxVEaLg1FnWcvexCYUZzqNLcUhiE6mZW_OkxeeI874AXZRT/exec';
+        const NOME_DESTE_JOGO = "CIE - Revisão - 3ºBI";
+
+        // --- ELEMENTOS DO DOM ---
+        const loginScreen = document.getElementById('login-screen');
+        const videoScreen = document.getElementById('video-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const continueBtn = document.getElementById('continue-btn');
+        const skipVideoBtn = document.getElementById('skip-video-btn');
+        const loginForm = document.getElementById('login-form');
+        const loginCodeInput = document.getElementById('login-code');
+        const loginPasswordInput = document.getElementById('login-password');
+        const loginButton = document.getElementById('login-button');
+        const loginMessage = document.getElementById('login-message');
+        const goToRegisterButton = document.getElementById('go-to-register');
+        const registerForm = document.getElementById('register-form');
+        const registerNameInput = document.getElementById('register-name');
+        const registerClassInput = document.getElementById('register-class');
+        const registerCodeInput = document.getElementById('register-code');
+        const registerPasswordInput = document.getElementById('register-password');
+        const registerButton = document.getElementById('register-button');
+        const registerMessage = document.getElementById('register-message');
+        const backToLoginButton = document.getElementById('back-to-login');
+        const livesContainer = document.getElementById('lives-container');
+        const playerFirstNameEl = document.getElementById('player-firstname');
+        const finalMessageEl = document.getElementById('final-message');
+        const viewRankingButton = document.getElementById('view-ranking-button');
+        const backFromRankingButton = document.getElementById('back-from-ranking-button');
+        const playAgainButton = document.getElementById('play-again-button');
+        const endScreenContent = document.getElementById('end-screen-content');
+        const questionContainer = document.getElementById('question-container');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        const timerDisplay = document.getElementById('timer-display');
+        const bonusMessageEl = document.getElementById('bonus-message');
+
+        // --- ESTADO DO JOGO ---
+        let score = 0;
+        let lives = 5;
+        let startTime;
+        let loggedInUser = null;
+        let videoPointsInvalidated = false;
+        let currentQuestionIndex = 0;
+        let shuffledQuestions = [];
+        let timerInterval = null;
+        let isFeedbackVisible = false; // Flag para pausar o timer
+
+        // --- BANCO DE PERGUNTAS COM EXPLICAÇÕES E PONTOS ---
+        const questions = [
+            { question: 'Qual o nome dado ao espaço que, visto da Terra, parece abrigar todas as estrelas em uma grande cúpula?', options: ['Galáxia', 'Via Láctea', 'Abóbada Celeste', 'Universo', 'Atmosfera'], answer: 'Abóbada Celeste', explanation: 'A abóbada celeste (ou esfera celeste) é a aparência de uma grande cúpula onde as estrelas parecem estar fixas.', points: 10 },
+            { question: 'Por que as constelações foram criadas pelas civilizações antigas?', options: ['Para decorar o céu noturno e deixá-lo mais bonito.', 'Para facilitar a busca e a identificação das estrelas no céu.', 'Para indicar a presença de alienígenas em nosso planeta.', 'Para prever o clima e as mudanças meteorológicas.', 'Para mostrar os limites do Universo.'], answer: 'Para facilitar a busca e a identificação das estrelas no céu.', explanation: 'Agrupar estrelas em figuras ajudava na orientação e no reconhecimento dos astros.', points: 20 },
+            { question: 'Quantas constelações são reconhecidas oficialmente pela União Astronômica Internacional (IAU) atualmente?', options: ['12', '50', '88', '100', '365'], answer: '88', explanation: 'A IAU reconhece 88 partes na abóbada celeste, correspondentes a 88 constelações.', points: 10 },
+            { question: 'Qual a principal utilidade das constelações para povos antigos, como os indígenas brasileiros?', options: ['Apenas para fins de mitologia e histórias.', 'Marcar as estações do ano e auxiliar na orientação para atividades como plantar e caçar.', 'Identificar a localização de outros planetas.', 'Entender a composição química das estrelas.', 'Prever o futuro das pessoas.'], answer: 'Marcar as estações do ano e auxiliar na orientação para atividades como plantar e caçar.', explanation: 'As constelações auxiliavam esses povos a medir o tempo e a se orientar em suas atividades diárias e sazonais.', points: 20 },
+            { question: 'A constelação Cruzeiro do Sul tem esse nome por qual motivo?', options: ['É a constelação mais próxima do Polo Sul.', 'Suas estrelas formam a figura de uma cruz.', 'Foi descoberta por um explorador chamado Cruz.', 'É usada para navegação marítima por cruzeiros.', 'É a única constelação visível no Hemisfério Sul.'], answer: 'Suas estrelas formam a figura de uma cruz.', explanation: 'A constelação é composta por estrelas que formam uma cruz.', points: 10 },
+            { question: 'Por que as estrelas parecem mudar de posição no céu ao longo de uma noite e durante o ano?', options: ['As estrelas estão se movendo rapidamente pelo espaço.', 'O Sol se move ao redor da Terra.', 'Por causa dos movimentos de rotação e translação da Terra.', 'A Lua causa a mudança de posição das estrelas.', 'As nuvens no céu bloqueiam a visão das estrelas em diferentes momentos.'], answer: 'Por causa dos movimentos de rotação e translação da Terra.', explanation: 'A rotação da Terra faz as estrelas parecerem se mover durante a noite, e a translação faz com que diferentes constelações sejam visíveis em diferentes épocas do ano.', points: 20 },
+            { question: 'Qual é o movimento da Terra responsável pela existência dos dias e das noites?', options: ['Translação', 'Precessão', 'Rotação', 'Revolução', 'Elíptico'], answer: 'Rotação', explanation: 'A rotação da Terra em torno de si mesma, que dura aproximadamente 24 horas, é a causa dos dias e das noites.', points: 10 },
+            { question: 'Qual é o movimento da Terra que causa a variação das estações do ano?', options: ['Rotação', 'Translação', 'Nutação', 'Rotação e Translação juntas', 'O movimento da Lua ao redor da Terra'], answer: 'Translação', explanation: 'A translação da Terra ao redor do Sol, que dura aproximadamente 365 dias, é a causa das estações do ano.', points: 10 },
+            { question: 'Se você estivesse tentando identificar constelações específicas em uma noite clara, qual instrumento seria mais útil para registrar a localização delas em um dia e horário específico?', options: ['Um telescópio', 'Um binóculo', 'Um planisfério celeste', 'Um relógio de sol', 'Uma bússola'], answer: 'Um planisfério celeste', explanation: 'O planisfério celeste é um tipo de mapa que ajuda a registrar a localização das constelações em dias e horários específicos.', points: 30 },
+            { question: 'Que tipo de ferramenta moderna permite identificar estrelas e planetas apontando a câmera do celular para o céu?', options: ['GPS (Sistema de Posicionamento Global)', 'Aplicativos de Astronomia', 'Um microscópio eletrônico', 'Um mapa rodoviário', 'Uma máquina fotográfica comum'], answer: 'Aplicativos de Astronomia', explanation: 'Existem aplicativos de astronomia que usam a câmera do celular para exibir constelações, planetas e outros corpos celestes em tempo real.', points: 10 },
+            { question: 'Por que é mais fácil ver as estrelas em uma noite de céu limpo, longe das luzes da cidade?', options: ['A atmosfera da cidade bloqueia as estrelas.', 'As luzes da cidade ofuscam o brilho das estrelas.', 'As estrelas se movem para longe das cidades.', 'O ar é mais limpo no campo, permitindo melhor visibilidade.', 'Os telescópios só funcionam fora das áreas urbanas.'], answer: 'As luzes da cidade ofuscam o brilho das estrelas.', explanation: 'O excesso de luz artificial, conhecido como poluição luminosa, diminui a visibilidade dos astros.', points: 20 },
+            { question: 'Considerando os movimentos da Terra, qual afirmação explica melhor por que não vemos as mesmas constelações em todas as épocas do ano, mesmo no mesmo horário da noite?', options: ['A rotação da Terra faz com que diferentes constelações sejam visíveis durante a noite.', 'A translação da Terra ao redor do Sol faz com que ela passe em frente a diferentes constelações em sua órbita.', 'As constelações se movem para diferentes partes do espaço ao longo do ano.', 'A Lua bloqueia a visão de algumas constelações em certas épocas.', 'As estações do ano afetam a transparência da atmosfera, impedindo a visão.'], answer: 'A translação da Terra ao redor do Sol faz com que ela passe em frente a diferentes constelações em sua órbita.', explanation: 'À medida que a Terra orbita o Sol, ela se move para diferentes posições, passando por "faixas" celestes que contêm diferentes constelações.', points: 40 },
+            { question: 'Qual constelação é descrita como a menor das constelações e uma das mais importantes para a orientação geográfica no Hemisfério Sul?', options: ['Órion', 'Ursa Maior', 'Cruzeiro do Sul', 'Gêmeos', 'Cassiopeia'], answer: 'Cruzeiro do Sul', explanation: 'A constelação Cruzeiro do Sul é a menor e uma das mais importantes para orientação geográfica no Hemisfério Sul.', points: 10 },
+            { question: 'O que distingue a astronomia indígena brasileira no estudo das constelações, em comparação com a União Astronômica Internacional (IAU)?', options: ['Os povos indígenas só observavam as estrelas durante o dia.', 'A astronomia indígena associa as constelações à cultura, fauna e ciclos sazonais para fins práticos.', 'A IAU reconhece mais constelações do que os povos indígenas.', 'Os povos indígenas utilizavam telescópios para identificar as constelações.', 'A IAU se baseia em lendas e crenças, enquanto os indígenas usam ciência.'], answer: 'A astronomia indígena associa as constelações à cultura, fauna e ciclos sazonais para fins práticos.', explanation: 'As constelações indígenas estão relacionadas à cultura, à fauna e servem para marcar as estações do ano e indicar atividades como plantar e caçar.', points: 20 },
+            { question: 'Uma pessoa está no Hemisfério Sul e quer se orientar usando as estrelas. Qual constelação seria mais útil para ela?', options: ['Ursa Menor', 'Órion', 'Escorpião', 'Cruzeiro do Sul', 'Ursa Maior'], answer: 'Cruzeiro do Sul', explanation: 'A constelação Cruzeiro do Sul é bem visível no Hemisfério Sul e suas estrelas permitem às pessoas se orientarem geograficamente.', points: 30 },
+            { question: 'Qual das estrelas abaixo NÃO faz parte da constelação Cruzeiro do Sul?', options: ['Rubídea', 'Mimosa', 'Pálida', 'Estrela de Magalhães', 'Sirius'], answer: 'Sirius', explanation: 'Sirius é a estrela mais brilhante do céu noturno e faz parte da constelação de Cão Maior, não do Cruzeiro do Sul.', points: 10 },
+            { question: 'Se a Terra parasse de girar em torno de si mesma (rotação), o que aconteceria com a percepção das estrelas no céu?', options: ['As estrelas deixariam de ser visíveis.', 'Apenas uma metade do planeta veria estrelas, e a outra não.', 'As estrelas se moveriam mais rápido no céu.', 'Todas as constelações seriam visíveis ao mesmo tempo.', 'A luz das estrelas se tornaria mais intensa.'], answer: 'Apenas uma metade do planeta veria estrelas, e a outra não.', explanation: 'Se a Terra parasse de girar, uma metade ficaria perpetuamente diurna e a outra metade perpetuamente noturna (veria sempre as mesmas estrelas).', points: 40 },
+            { question: 'Qual aplicativo de astronomia é descrito como focado em fornecer informações básicas sobre a Lua, como o quanto ela está iluminando o Sol e sua fase atual?', options: ['Star Chart', 'Heavens-Above', 'Moon', 'Sky Map', 'Solar System Scope'], answer: 'Moon', explanation: 'O aplicativo Moon é descrito como simples e com foco exclusivo na Lua.', points: 10 },
+            { question: 'Por que o brilho do Sol impede que vejamos as estrelas durante o dia?', options: ['As estrelas se escondem da luz solar.', 'A luz do Sol é muito mais intensa e ofusca o brilho das estrelas.', 'A atmosfera da Terra absorve toda a luz das estrelas durante o dia.', 'As estrelas só emitem luz à noite.', 'A Terra se afasta das estrelas durante o dia.'], answer: 'A luz do Sol é muito mais intensa e ofusca o brilho das estrelas.', explanation: 'O brilho do Sol, que é a estrela mais próxima, é tão intenso que sua luz espalhada na atmosfera impede a visão de estrelas muito mais distantes.', points: 20 },
+            { question: 'Qual a importância de instrumentos como o telescópio e os aplicativos de astronomia para o estudo e a divulgação do conhecimento sobre o céu?', options: ['Eles servem apenas para entretenimento e não contribuem para a ciência.', 'Eles permitem a visualização detalhada e a identificação de astros.', 'Sua única função é mapear a localização de satélites artificiais.', 'Eles substituem completamente a observação a olho nu.', 'Apenas astrônomos profissionais podem utilizá-los.'], answer: 'Eles permitem a visualização detalhada e a identificação de astros.', explanation: 'Telescópios permitem ver detalhes e astros distantes, enquanto aplicativos facilitam a identificação e o aprendizado.', points: 50 },
+            { question: 'Qual ferramenta é descrita como um mapa que ajuda a registrar a localização das constelações, representando a esfera celeste em figuras planas?', options: ['Mapa-múndi', 'Planisfério terrestre', 'Planisfério celeste', 'Globo terrestre', 'Carta topográfica'], answer: 'Planisfério celeste', explanation: 'O planisfério celeste é um mapa do céu que representa a esfera celeste em figuras planas, auxiliando na localização das constelações.', points: 10 },
+            { question: 'Por que é importante para os astrônomos a divisão da abóbada celeste em 88 constelações reconhecidas pela IAU?', options: ['Para determinar o número exato de estrelas no universo.', 'Para facilitar a comunicação e o estudo padronizado do céu.', 'Para criar fronteiras entre as nações celestes.', 'Para garantir que apenas os membros da IAU possam observar o céu.', 'Para ocultar certas estrelas do público em geral.'], answer: 'Para facilitar a comunicação e o estudo padronizado do céu.', explanation: 'Essa padronização permite que astrônomos de todo o mundo se refiram às mesmas regiões do céu, facilitando a pesquisa.', points: 20 },
+            { question: 'Como a rotação da Terra afeta a visibilidade das constelações ao longo de uma única noite?', options: ['Faz com que as constelações fiquem sempre fixas na mesma posição.', 'Causa o movimento aparente das estrelas de leste para oeste no céu.', 'Altera o tamanho aparente das constelações.', 'Faz com que as constelações mudem de cor.', 'Impede a visualização de qualquer constelação no meio da noite.'], answer: 'Causa o movimento aparente das estrelas de leste para oeste no céu.', explanation: 'A rotação da Terra faz com que o céu pareça girar, e as estrelas parecem se mover de leste para oeste, surgindo e se pondo.', points: 40 },
+            { question: 'Qual o nome da instituição composta por astrônomos de diversos países que reconhece as 88 constelações?', options: ['NASA', 'Organização das Nações Unidas (ONU)', 'União Astronômica Internacional (IAU)', 'Sociedade Brasileira de Astronomia (SBA)', 'Instituto Nacional de Pesquisas Espaciais (INPE)'], answer: 'União Astronômica Internacional (IAU)', explanation: 'A União Astronômica Internacional é a autoridade reconhecida para nomear corpos celestes e definir as constelações.', points: 10 },
+            { question: 'Para que um aplicativo de astronomia possa mostrar as constelações corretamente em tempo real, qual informação ele precisa ter acesso?', options: ['Sua altura acima do nível do mar.', 'Seu peso corporal.', 'Sua localização geográfica atual.', 'O tipo de celular que você está usando.', 'Seu histórico de navegação na internet.'], answer: 'Sua localização geográfica atual.', explanation: 'O aplicativo precisa saber onde você está na Terra para mostrar o céu corretamente para sua posição.', points: 30 },
+            { question: 'Qual foi a data em que o ser humano pisou na Lua pela primeira vez?', options: ['12 de abril de 1961', '20 de julho de 1969', '4 de outubro de 1957', '21 de julho de 1970', '20 de julho de 2022'], answer: '20 de julho de 1969', explanation: 'Neil Armstrong pisou na Lua em 20 de julho de 1969.', points: 10 },
+            { question: 'Quem foi o astronauta que proferiu a famosa frase: "Esse é um pequeno passo para o homem, mas um grande salto para a humanidade"?', options: ['Buzz Aldrin', 'Yuri Gagarin', 'Pete Conrad', 'Neil Armstrong', 'Michael Collins'], answer: 'Neil Armstrong', explanation: 'Neil Armstrong foi o primeiro ser humano a pisar na Lua e pronunciou essa frase icônica.', points: 10 },
+            { question: 'Por que a Lua é considerada o satélite natural da Terra?', options: ['Porque ela é um planeta menor que a Terra.', 'Porque ela reflete a luz do Sol, iluminando a Terra.', 'Porque ela gira em torno do nosso planeta.', 'Porque ela é feita dos mesmos minerais que a Terra.', 'Porque foi criada pelos mesmos processos geológicos da Terra.'], answer: 'Porque ela gira em torno do nosso planeta.', explanation: 'Um satélite natural é um astro que gira em torno de um planeta.', points: 20 },
+            { question: 'Qual a principal razão para conseguirmos enxergar a Lua no céu?', options: ['Ela emite luz própria, como o Sol.', 'Ela é iluminada por outras estrelas no espaço.', 'Ela reflete a luz que vem do Sol.', 'Ela tem uma atmosfera que brilha durante a noite.', 'Ela é muito grande e visível a qualquer distância.'], answer: 'Ela reflete a luz que vem do Sol.', explanation: 'A Lua funciona como um espelho, refletindo a luz solar em direção à Terra.', points: 10 },
+            { question: 'Você observa o céu e nota que a Lua está bem redonda e completamente iluminada. Em qual fase ela se encontra?', options: ['Lua Nova', 'Quarto Crescente', 'Lua Cheia', 'Quarto Minguante', 'Eclipse Lunar'], answer: 'Lua Cheia', explanation: 'A Lua Cheia é quando a Lua aparece clara e bem redonda no céu, totalmente iluminada.', points: 30 },
+            { question: 'Qual o nome dado ao intervalo de tempo para que a Lua passe por todas as suas fases, durando aproximadamente 29 dias?', options: ['Ano Lunar', 'Translação Lunar', 'Rotação Lunar', 'Lunação', 'Período Orbital'], answer: 'Lunação', explanation: 'O ciclo completo das fases da Lua é conhecido como lunação.', points: 10 },
+            { question: 'Por que a Lua sempre mantém o mesmo lado voltado para a Terra?', options: ['A Lua não gira em torno de si mesma.', 'O Sol atrai mais um lado da Lua.', 'Os dois movimentos da Lua (rotação e translação) possuem durações quase iguais.', 'A Terra é muito maior e impede a rotação da Lua.', 'A atmosfera da Lua é muito densa e impede que ela vire.'], answer: 'Os dois movimentos da Lua (rotação e translação) possuem durações quase iguais.', explanation: 'Esse fenômeno é chamado de rotação síncrona, onde os períodos de rotação e translação são aproximadamente iguais.', points: 20 },
+            { question: 'Qual é a explicação científica para a existência das manchas claras e escuras visíveis na superfície da Lua?', options: ['Elas são crateras causadas por impactos de asteroides.', 'As manchas escuras são de lava de antigos vulcões, e as claras são áreas mais altas.', 'Elas representam a imagem de um coelho ou cachorro.', 'São sombras de grandes montanhas na superfície lunar.', 'A cor da Lua é uniforme, as manchas são ilusões de ótica.'], answer: 'As manchas escuras são de lava de antigos vulcões, e as claras são áreas mais altas.', explanation: 'As áreas escuras são mares lunares formados por fluxos de lava antiga, e as áreas claras são terras altas.', points: 10 },
+            { question: 'Como as temperaturas na Lua variam de forma extrema?', options: ['As temperaturas são sempre quentes, como no deserto.', 'Elas variam apenas em alguns graus, sendo sempre amenas.', 'Elas são muito altas quando iluminadas pelo Sol e muito baixas quando não.', 'As temperaturas são sempre frias, como no espaço profundo.', 'A variação de temperatura é constante, sem relação com a luz solar.'], answer: 'Elas são muito altas quando iluminadas pelo Sol e muito baixas quando não.', explanation: 'A falta de uma atmosfera densa resulta em grandes variações de temperatura entre o dia e a noite lunares.', points: 20 },
+            { question: 'Qual foi uma das primeiras descobertas importantes sobre o ambiente lunar após as primeiras missões?', options: ['A presença de rios e lagos.', 'A existência de crateras em sua superfície.', 'A presença de vida microbiana.', 'A existência de grandes florestas.', 'A atmosfera densa e respirável.'], answer: 'A existência de crateras em sua superfície.', explanation: 'A superfície lunar é marcada por numerosas crateras resultantes de impactos.', points: 10 },
+            { question: 'Se um observador no Hemisfério Norte e um no Hemisfério Sul olharem para a Lua ao mesmo tempo, o que notarão sobre as manchas lunares?', options: ['Ambos verão as manchas na mesma posição e orientação.', 'O observador do Hemisfério Sul verá as manchas de forma invertida.', 'O observador do Hemisfério Norte verá a Lua maior.', 'A Lua será invisível para um dos hemisférios.', 'Ambos verão a Lua com cores completamente diferentes.'], answer: 'O observador do Hemisfério Sul verá as manchas de forma invertida.', explanation: 'A visualização das manchas lunares depende da localização de quem as observa da Terra, havendo uma inversão entre os hemisférios.', points: 30 },
+            { question: 'Qual o nome do programa da NASA que visa construir uma base na Lua como etapa para missões a Marte?', options: ['Apollo', 'Gemini', 'Artemis', 'Voyager', 'SpaceX'], answer: 'Artemis', explanation: 'O Projeto Artemis da NASA visa estabelecer uma presença sustentável na Lua como um passo para futuras missões a Marte.', points: 10 },
+            { question: 'Por que a descoberta de moléculas de água na Lua é importante para o Projeto Artemis?', options: ['Porque a água pode ser usada como combustível para foguetes.', 'Porque a água permite a construção de uma base na Lua.', 'Porque a água indica a presença de vida extraterrestre.', 'Porque a água pode ser levada de volta para a Terra.', 'Porque a água ajuda a resfriar o ambiente lunar.'], answer: 'Porque a água permite a construção de uma base na Lua.', explanation: 'A água é um recurso vital para a sobrevivência e para a produção de recursos como oxigênio, sendo essencial para uma base lunar.', points: 20 },
+            { question: 'Quais são alguns dos minerais presentes na Lua que também são encontrados na Terra?', options: ['Ouro, prata e diamante', 'Carbono, hidrogênio e oxigênio', 'Ferro, magnésio, alumínio, urânio, titânio e potássio', 'Cobre, zinco e chumbo', 'Silício, cálcio e sódio'], answer: 'Ferro, magnésio, alumínio, urânio, titânio e potássio', explanation: 'Esses são os minerais específicos mencionados como presentes tanto na Terra quanto na Lua.', points: 10 },
+            { question: 'Por que os astronautas sentiram um cheiro peculiar, semelhante a pólvora, após retornar às naves?', options: ['Havia fumaça de vulcões ativos na Lua.', 'O cheiro vinha dos materiais das roupas espaciais.', 'A poeira lunar, em contato com o oxigênio, queima lentamente.', 'O mau cheiro era uma ilusão causada pela pressão da cabine.', 'A Lua possui uma atmosfera com gases malcheirosos.'], answer: 'A poeira lunar, em contato com o oxigênio, queima lentamente.', explanation: 'Essa é a hipótese científica mencionada para explicar o mau cheiro relatado pelos astronautas.', points: 20 },
+            { question: 'Como a ausência de uma atmosfera densa na Lua contribui para as crateras e a variação de temperatura?', options: ['Sem atmosfera, a Lua não reflete a luz solar.', 'A ausência de atmosfera permite impactos diretos e causa grandes variações de temperatura.', 'A ausência de atmosfera protege a Lua de impactos.', 'Uma atmosfera fina causa a formação de vulcões.', 'A atmosfera não tem relação com as crateras ou a temperatura.'], answer: 'A ausência de atmosfera permite impactos diretos e causa grandes variações de temperatura.', explanation: 'Sem atmosfera para queimar meteoroides ou reter calor, a Lua é vulnerável a impactos e sofre com extremos térmicos.', points: 40 },
+            { question: 'Qual o movimento da Lua que dura cerca de 28 dias?', options: ['O movimento da Lua em torno do Sol.', 'O movimento de rotação da Lua em torno de si mesma.', 'O movimento da Lua em torno da Terra.', 'O ciclo completo de suas fases.', 'O tempo para que a Lua mude de cor.'], answer: 'O movimento da Lua em torno da Terra.', explanation: 'O movimento de translação da Lua ao redor da Terra dura cerca de 28 dias.', points: 10 },
+            { question: 'Em um experimento simulando as fases da Lua, por que a lanterna representa o Sol e a bola a Lua?', options: ['A lanterna emite luz própria e a bola reflete essa luz.', 'A lanterna é maior que a bola, como o Sol é maior que a Lua.', 'A lanterna se move ao redor da bola.', 'A bola representa a Terra e a lanterna representa a Lua.', 'A lanterna e a bola são apenas símbolos sem uma representação específica.'], answer: 'A lanterna emite luz própria e a bola reflete essa luz.', explanation: 'O Sol (lanterna) é a fonte de luz, e a Lua (bola) é visível porque reflete essa luz.', points: 20 },
+            { question: 'Qual fase da Lua está em "minguar", significando que seu tamanho aparente está diminuindo no céu?', options: ['Lua Nova', 'Lua Cheia', 'Quarto Crescente', 'Quarto Minguante', 'Lua Minguante'], answer: 'Quarto Minguante', explanation: 'A fase Minguante, ou Quarto Minguante, é quando a Lua parece diminuir de tamanho após a Lua Cheia.', points: 30 },
+            { question: 'Vistos da Terra, a Lua e o Sol parecem ter o mesmo tamanho. Qual é a explicação para essa ilusão?', options: ['A Lua e o Sol são, de fato, do mesmo tamanho.', 'O Sol é muito distante da Terra e a Lua está mais próxima.', 'A atmosfera terrestre distorce a visão dos astros.', 'Os olhos humanos percebem as cores de forma diferente.', 'A rotação da Terra causa essa ilusão de ótica.'], answer: 'O Sol é muito distante da Terra e a Lua está mais próxima.', explanation: 'A grande distância do Sol faz com que ele pareça bem menor do que realmente é, criando a ilusão de um tamanho similar ao da Lua.', points: 10 },
+            { question: 'Por que a poluição luminosa é prejudicial para as tartarugas marinhas?', options: ['A luz artificial atrai predadores para os ninhos.', 'A luz impede a desova e desorienta os filhotes que precisam ir para o mar.', 'As luzes aquecem a areia, prejudicando a incubação dos ovos.', 'As tartarugas marinhas precisam de escuridão total para sobreviver.', 'A luz artificial polui a água do mar.'], answer: 'A luz impede a desova e desorienta os filhotes que precisam ir para o mar.', explanation: 'Os filhotes se orientam pela luminosidade natural do mar, e a luz artificial os confunde, afastando-os do caminho correto.', points: 20 },
+            { question: 'Qual das seguintes afirmações sobre os movimentos da Lua está incorreta?', options: ['A Lua gira ao redor de si mesma.', 'A Lua gira em torno da Terra.', 'Sol e Lua fazem, juntos, um movimento ao redor da Terra.', 'O movimento que a Lua faz ao redor da Terra dura um mês.', 'Os movimentos da Lua causam as fases lunares.'], answer: 'Sol e Lua fazem, juntos, um movimento ao redor da Terra.', explanation: 'Esta afirmação é falsa. O Sol é o centro do nosso sistema e a Terra e a Lua giram ao redor do Sol.', points: 40 },
+            { question: 'Qual a descrição da poeira lunar, segundo os relatos dos astronautas?', options: ['Leve e suave, como talco.', 'Úmida e pegajosa.', 'Áspera e pegajosa, grudando nas superfícies.', 'Brilhante e escorregadia.', 'Cheirosa e fácil de remover.'], answer: 'Áspera e pegajosa, grudando nas superfícies.', explanation: 'Os astronautas a descreveram como áspera e pegajosa, o que a fazia grudar em tudo.', points: 10 },
+            { question: 'Considerando os impactos da poluição luminosa, qual a principal razão pela qual ela é vista como um problema a ser mitigado?', options: ['Diminui o custo da energia elétrica.', 'Facilita a observação astronômica para todos.', 'Causa danos aos ciclos biológicos de seres vivos e perturba o sono humano.', 'Aumenta a segurança noturna das cidades.', 'Cria oportunidades para novas tecnologias de iluminação.'], answer: 'Causa danos aos ciclos biológicos de seres vivos e perturba o sono humano.', explanation: 'A poluição luminosa tem múltiplos impactos negativos, tanto ambientais quanto na saúde humana e ecossistemas.', points: 50 },
+            { question: 'Qual a melhor maneira de descrever a diferença entre a Lua Quarto Crescente e a Lua Quarto Minguante?', options: ['A Crescente é vista no início do mês e a Minguante no final.', 'A Crescente é totalmente iluminada, enquanto a Minguante é escura.', 'A Crescente mostra metade da Lua e sua iluminação aumenta; a Minguante também mostra metade, mas sua iluminação diminui.', 'A Crescente aparece no Hemisfério Norte e a Minguante no Sul.', 'A Crescente é vista de dia e a Minguante é vista à noite.'], answer: 'A Crescente mostra metade da Lua e sua iluminação aumenta; a Minguante também mostra metade, mas sua iluminação diminui.', explanation: 'O cerne da distinção está na trajetória da iluminação visível: "crescendo" (aumentando) ou "minguando" (diminuindo).', points: 50 }
+        ];
+
+        // --- FUNÇÕES GERAIS E DE TELA ---
+        function showScreen(screenToShow) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.add('hidden'));
+            screenToShow.classList.remove('hidden');
+        }
+
+        function toggleButtonLoader(button, show) {
+            const buttonText = button.querySelector('.button-text');
+            const loader = button.querySelector('.loader');
+            if (buttonText && loader) {
+                buttonText.style.display = show ? 'none' : 'inline';
+                loader.style.display = show ? 'inline-block' : 'none';
+            }
+            button.disabled = show;
+        }
+
+        async function callAppsScript(action, data) {
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8', },
+                    body: JSON.stringify({ action, ...data })
+                });
+                if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`); }
+                return await response.json();
+            } catch (error) {
+                console.error("Erro ao contatar o Apps Script:", error);
+                return { status: 'error', message: 'Falha de comunicação. Verifique a publicação do script e sua conexão.' };
+            }
+        }
+        
+        function capitalizeName(name) {
+            return name.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        function handleSuccessfulLogin(userData) {
+            const firstName = userData.name.split(' ')[0];
+            loggedInUser = { ...userData, firstName };
+            sessionStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+            playerFirstNameEl.textContent = firstName;
+            showScreen(videoScreen);
+        }
+
+        // --- LÓGICA DE LOGIN E CADASTRO ---
+        loginButton.addEventListener('click', async () => {
+            const code = loginCodeInput.value.trim();
+            const password = loginPasswordInput.value.trim();
+            loginMessage.textContent = '';
+            if (!code || !password) {
+                loginMessage.textContent = 'Preencha o código e a senha.';
+                return;
+            }
+            toggleButtonLoader(loginButton, true);
+            const result = await callAppsScript('login', { code, password });
+            toggleButtonLoader(loginButton, false);
+            if (result.status === 'success') {
+                handleSuccessfulLogin({ name: result.name, code: code, turma: result.turma });
+            } else if (result.status === 'not_found') {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                registerCodeInput.value = code;
+                registerCodeInput.removeAttribute('readonly');
+            } else {
+                loginMessage.textContent = result.message || 'Ocorreu um erro.';
+            }
+        });
+        
+        goToRegisterButton.addEventListener('click', () => {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            loginMessage.textContent = '';
+            registerCodeInput.removeAttribute('readonly');
+            registerCodeInput.value = '';
+        });
+
+        registerButton.addEventListener('click', async () => {
+            const rawName = registerNameInput.value.trim();
+            const turma = registerClassInput.value;
+            const code = registerCodeInput.value.trim();
+            const password = registerPasswordInput.value.trim();
+            registerMessage.textContent = '';
+            if (!rawName || !turma || !code || !password) {
+                registerMessage.textContent = 'Todos os campos são obrigatórios.';
+                return;
+            }
+            const name = capitalizeName(rawName);
+            toggleButtonLoader(registerButton, true);
+            const data = { name, turma, code, password };
+            const result = await callAppsScript('register', data);
+            toggleButtonLoader(registerButton, false);
+            if (result.status === 'success') {
+                handleSuccessfulLogin({ name: name, code: code, turma: turma });
+            } else {
+                registerMessage.textContent = result.message || 'Ocorreu um erro.';
+            }
+        });
+
+        backToLoginButton.addEventListener('click', () => {
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            registerMessage.textContent = '';
+        });
+
+        loginPasswordInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') loginButton.click(); });
+        loginCodeInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') loginButton.click(); });
+        registerPasswordInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+        registerCodeInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+        registerNameInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+
+        window.addEventListener('load', () => {
+            const user = sessionStorage.getItem('loggedInUser');
+            if (user) {
+                loggedInUser = JSON.parse(user);
+                playerFirstNameEl.textContent = loggedInUser.firstName;
+                showScreen(videoScreen);
+            } else {
+                showScreen(loginScreen);
+            }
+            updateScoreDisplay();
+        });
+        
+        // --- LÓGICA DO VÍDEO ---
+        let player;
+        let progressCheckInterval;
+        let maxWatchedTime = 0;
+
+        function updateScoreDisplay() {
+            document.querySelectorAll('.score-display').forEach(el => el.textContent = score);
+        }
+        
+        function updateLivesDisplay() {
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < lives; i++) {
+                livesContainer.innerHTML += '<span class="heart">❤️</span>';
+            }
+        }
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                videoId: 'FquibXBaE6Y',
+                playerVars: { 'playsinline': 1, 'rel': 0, 'controls': 1 },
+                events: { 'onReady': onPlayerReady, 'onStateChange': onPlayerStateChange }
+            });
+        }
+
+        function onPlayerReady(event) {
+            maxWatchedTime = 0;
+            videoPointsInvalidated = false;
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                clearInterval(progressCheckInterval); 
+                progressCheckInterval = setInterval(() => {
+                    const currentTime = player.getCurrentTime();
+                    const duration = player.getDuration();
+                    const isMuted = player.isMuted();
+                    const playbackRate = player.getPlaybackRate();
+                    const scoreTextEl = videoScreen.querySelector('.score-display').parentElement;
+
+                    if (currentTime > maxWatchedTime + 1.5) {
+                        player.seekTo(maxWatchedTime, true);
+                    } else if (currentTime > maxWatchedTime) {
+                        maxWatchedTime = currentTime;
+                    }
+                    
+                    if (isMuted || playbackRate !== 1) {
+                        videoPointsInvalidated = true;
+                    }
+
+                    if(videoPointsInvalidated) {
+                        score = 0;
+                        scoreTextEl.classList.add('text-red-500');
+                    } else if (duration > 0) {
+                        const potentialScore = (maxWatchedTime / duration) * 1000;
+                        score = Math.floor(potentialScore / 10) * 10;
+                        scoreTextEl.classList.remove('text-red-500');
+                    }
+                    updateScoreDisplay();
+
+                    if ((maxWatchedTime / duration) >= 0.9) {
+                        if (continueBtn.disabled) {
+                            continueBtn.disabled = false;
+                            continueBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        }
+                    }
+                }, 500);
+            } else {
+                clearInterval(progressCheckInterval);
+            }
+        }
+
+        continueBtn.addEventListener('click', () => {
+            if (!continueBtn.disabled) {
+                showScreen(gameScreen);
+                startGame();
+            }
+        });
+
+        skipVideoBtn.addEventListener('click', () => {
+            score = 0;
+            updateScoreDisplay();
+            showScreen(gameScreen);
+            startGame();
+        });
+
+        // --- LÓGICA DO QUIZ ---
+        function updateTimerDisplay(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            const formattedTime = `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+            timerDisplay.textContent = formattedTime;
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startGame() {
+            player.stopVideo();
+            lives = 5;
+            currentQuestionIndex = 0;
+            shuffledQuestions = shuffleArray([...questions]);
+            startTime = new Date();
+            updateLivesDisplay();
+            updateScoreDisplay();
+            
+            // Iniciar timer
+            clearInterval(timerInterval);
+            let timeLeft = 150; // 2 minutos e 30 segundos
+            updateTimerDisplay(timeLeft);
+            timerInterval = setInterval(() => {
+                if (!isFeedbackVisible) { // Pausa o timer se o feedback estiver visível
+                    timeLeft--;
+                    updateTimerDisplay(timeLeft);
+                    if (timeLeft <= 0) {
+                        endGame();
+                    }
+                }
+            }, 1000);
+
+            displayNextQuestion();
+        }
+
+        function displayNextQuestion() {
+            if (currentQuestionIndex >= shuffledQuestions.length) {
+                currentQuestionIndex = 0;
+                shuffledQuestions = shuffleArray([...questions]);
+            }
+
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            questionContainer.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+
+            const shuffledOptions = shuffleArray([...currentQuestion.options]);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-button', 'w-full', 'bg-white', 'text-sky-700', 'text-lg', 'sm:text-xl', 'font-bold', 'py-4', 'px-2', 'rounded-xl', 'shadow-lg', 'border-b-8', 'border-sky-300', 'hover:border-sky-400');
+                button.addEventListener('click', handleAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function handleAnswer(e) {
+            const selectedOption = e.target.textContent;
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            const correctAnswer = currentQuestion.answer;
+            const explanation = currentQuestion.explanation;
+
+            optionsContainer.querySelectorAll('button').forEach(btn => btn.disabled = true);
+
+            if (selectedOption === correctAnswer) {
+                score += currentQuestion.points; 
+                showFeedback(`+${currentQuestion.points} Pontos! 🎉`, explanation, true);
+                e.target.classList.remove('bg-white', 'border-sky-300');
+                e.target.classList.add('bg-green-400', 'border-green-600', 'text-white');
+            } else {
+                lives--;
+                const wrongFeedbackMsg = `Ops! A resposta certa é "${correctAnswer}".`;
+                showFeedback(wrongFeedbackMsg, explanation, false);
+                e.target.classList.remove('bg-white', 'border-sky-300');
+                e.target.classList.add('bg-red-400', 'border-red-600', 'text-white');
+                 if (lives <= 0) {
+                    setTimeout(endGame, 5100);
+                    updateLivesDisplay();
+                    return;
+                }
+            }
+            
+            updateScoreDisplay();
+            updateLivesDisplay();
+            currentQuestionIndex++;
+            
+            setTimeout(displayNextQuestion, 5100);
+        }
+
+        function showFeedback(message, explanation, isCorrect) {
+            isFeedbackVisible = true; // Pausa o timer
+            feedbackEl.innerHTML = `<strong class="block text-3xl">${message}</strong><span class="text-xl mt-2 block">${explanation}</span>`;
+            feedbackEl.className = `fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 sm:p-8 rounded-2xl text-white font-bold shadow-2xl opacity-0 pointer-events-none w-11/12 max-w-sm text-center ${isCorrect ? 'bg-green-500' : 'bg-red-500'}`;
+            feedbackEl.classList.remove('opacity-0');
+            feedbackEl.style.transform = 'translate(-50%, -50%) scale(1)';
+            setTimeout(() => {
+                feedbackEl.style.transform = 'translate(-50%, -50%) scale(0.5)';
+                feedbackEl.classList.add('opacity-0');
+                isFeedbackVisible = false; // Retoma o timer
+            }, 5000);
+        }
+        
+        function getMotivationalMessage(finalScore) {
+            if (finalScore >= 3000) {
+                return "Excelente, " + loggedInUser.firstName + "! Você é uma estrela da astronomia! 🏆";
+            } else if (finalScore >= 1500) {
+                return "Muito bem, " + loggedInUser.firstName + "! Continue explorando o universo do conhecimento. �";
+            } else {
+                return "Não desista, " + loggedInUser.firstName + "! Cada erro é uma chance de aprender mais sobre o cosmos. ✨";
+            }
+        }
+        
+        // --- LÓGICA DE FIM DE JOGO E RANKING ---
+        function resetGame() {
+            score = 0;
+            lives = 5;
+            currentQuestionIndex = 0;
+            videoPointsInvalidated = false;
+            maxWatchedTime = 0;
+            startTime = null;
+            isFeedbackVisible = false;
+
+            clearInterval(timerInterval);
+            timerInterval = null;
+            
+            updateScoreDisplay();
+            
+            if (player && typeof player.seekTo === 'function') {
+                player.seekTo(0, true);
+                player.stopVideo();
+            }
+            
+            continueBtn.disabled = true;
+            continueBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            videoScreen.querySelector('.score-display').parentElement.classList.remove('text-red-500');
+
+            showScreen(videoScreen);
+        }
+
+        async function endGame() {
+            clearInterval(timerInterval);
+
+            const bonus = lives > 0 ? lives * 100 : 0;
+            if (bonus > 0) {
+                bonusMessageEl.textContent = `+${bonus} pontos de bônus por ${lives} vida(s) restante(s)!`;
+            } else {
+                bonusMessageEl.textContent = '';
+            }
+            score += bonus;
+
+            const endTime = new Date();
+            const timeSpent = Math.round((endTime - startTime) / 1000);
+            
+            showScreen(endScreen);
+            endScreenContent.classList.remove('hidden');
+            playAgainButton.classList.remove('hidden');
+            backFromRankingButton.classList.add('hidden');
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-time').textContent = `${timeSpent}s`;
+            finalMessageEl.textContent = getMotivationalMessage(score);
+            
+            const result = await callAppsScript('saveScoreAndGetRanking', { 
+                fullName: loggedInUser.name, 
+                turma: loggedInUser.turma, 
+                score: score, 
+                time: timeSpent,
+                nomeDoJogo: NOME_DESTE_JOGO,
+                code: loggedInUser.code
+            });
+            
+            if (result.status === 'success') {
+                populateRankingTable(result.ranking);
+            } else {
+                document.getElementById('ranking-body').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${result.message}</td></tr>`;
+            }
+        }
+        
+        async function displayRanking() {
+            showScreen(endScreen);
+            endScreenContent.classList.add('hidden');
+            playAgainButton.classList.add('hidden');
+            backFromRankingButton.classList.remove('hidden');
+
+            const result = await callAppsScript('getRanking', { nomeDoJogo: NOME_DESTE_JOGO });
+            if (result.status === 'success') {
+                populateRankingTable(result.ranking);
+            } else {
+                document.getElementById('ranking-body').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${result.message}</td></tr>`;
+            }
+        }
+
+        viewRankingButton.addEventListener('click', displayRanking);
+        
+        backFromRankingButton.addEventListener('click', () => {
+            showScreen(loginScreen);
+        });
+
+        function populateRankingTable(ranking) {
+            const tbody = document.getElementById('ranking-body');
+            tbody.innerHTML = '';
+            if(ranking.length === 0){
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center">Ainda não há pontuações. Seja o primeiro!</td></tr>`;
+                return;
+            }
+            ranking.forEach((entry, index) => {
+                const isCurrentUser = loggedInUser && entry.code === loggedInUser.code;
+                const row = `
+                    <tr class="border-b border-sky-100 ${isCurrentUser ? 'bg-yellow-200' : ''}">
+                        <td class="p-2 font-bold">${index + 1}</td>
+                        <td class="p-2">${entry.name}</td>
+                        <td class="p-2">${entry.score}</td>
+                        <td class="p-2">${entry.turma}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        playAgainButton.addEventListener('click', resetGame);
+
+    </script>
+</body>
+</html>
+�
